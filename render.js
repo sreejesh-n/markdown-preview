@@ -8,21 +8,22 @@ const running = () => {
 const setup = () => {
   const screen = { width: 1600, height: 900 };
   const title = "Markdown Preview";
-  const FPS = 240;
+  const FPS = 60;
 
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(screen.width, screen.height, title);
   r.SetTargetFPS(FPS);
 
-  const mainString = "";
-
   return {
     screen,
-    mainString,
+    mainString: "",
+    cf: 0,
   };
 };
 
-const update = (world) => {};
+const update = (world) => {
+  world.cf++;
+};
 
 const draw = (world) => {
   r.BeginDrawing();
@@ -68,12 +69,22 @@ const draw = (world) => {
         ? specialCases[keypressed]
         : "";
     }
-    if (keypressed === 259) {
-      world.mainString = world.mainString.slice(0, world.mainString.length - 1);
+    // Enter
+    if (keypressed === 257) {
+      world.mainString += "\n";
+    }
+    // Word wrapping
+    const wrap = world.mainString.length - world.mainString.lastIndexOf("\n");
+    if (wrap % 98 === 0) {
+      world.mainString += "\n";
     }
 
     // world.mainString += String.fromCharCode(keypressed);
     // world.mainString += keypressed;
+  }
+  // Back space
+  if (r.IsKeyDown(259) && world.cf % 3 === 0) {
+    world.mainString = world.mainString.slice(0, world.mainString.length - 1);
   }
 
   r.DrawText(world.mainString, 10, 10, 30, r.WHITE);
